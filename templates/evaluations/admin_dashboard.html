@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}لوحة الإدارة{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>👨‍💼 لوحة تحكم الإدارة</h2>
+        <p class="text-muted">إدارة حسابات المقيمين والتقييمات المعلقة</p>
+    </div>
+</div>
+
+<!-- حسابات المقيمين المعلقة -->
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0">📝 طلبات تسجيل المقيمين المعلقة</h5>
+    </div>
+    <div class="card-body">
+        {% if pending_users %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>اسم المستخدم</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>تاريخ التسجيل</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in pending_users %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email|default:"-" }}</td>
+                            <td>{{ user.date_joined|date:"Y-m-d" }}</td>
+                            <td>
+                                <a href="{% url 'review_user' user.id 'approve' %}" 
+                                   class="btn btn-success btn-sm">
+                                    ✅ قبول
+                                </a>
+                                <a href="{% url 'review_user' user.id 'reject' %}" 
+                                   class="btn btn-danger btn-sm">
+                                    ❌ رفض
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3">لا توجد طلبات تسجيل معلقة</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- التقييمات المعلقة -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">📊 التقييمات المعلقة للمراجعة</h5>
+    </div>
+    <div class="card-body">
+        {% if pending_evaluations %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المقيم</th>
+                            <th>الرقم الوظيفي</th>
+                            <th>المعايير</th>
+                            <th>المجموع</th>
+                            <th>التاريخ</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for eval in pending_evaluations %}
+                        <tr>
+                            <td>{{ eval.id }}</td>
+                            <td>{{ eval.evaluator.username }}</td>
+                            <td>{{ eval.employee_no }}</td>
+                            <td>
+                                <small>
+                                    م1: {{ eval.c1 }}<br>
+                                    م2: {{ eval.c2 }}<br>
+                                    م3: {{ eval.c3 }}<br>
+                                    م4: {{ eval.c4 }}
+                                </small>
+                            </td>
+                            <td><strong>{{ eval.total|floatformat:2 }}</strong></td>
+                            <td>{{ eval.created_at|date:"Y-m-d" }}</td>
+                            <td>
+                                <a href="{% url 'review_evaluation' eval.id 'approve' %}" 
+                                   class="btn btn-success btn-sm mb-1">
+                                    ✅ قبول
+                                </a>
+                                <a href="{% url 'review_evaluation' eval.id 'reject' %}" 
+                                   class="btn btn-danger btn-sm">
+                                    ❌ رفض
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3">لا توجد تقييمات معلقة للمراجعة</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

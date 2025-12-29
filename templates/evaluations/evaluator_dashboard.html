@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}لوحة المقيم{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>لوحة المقيم</h2>
+        <p class="text-muted">يمكنك إنشاء تقييم جديد أو عرض التقييمات السابقة</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'create_evaluation' %}" class="btn btn-primary">
+            📋 إنشاء تقييم جديد
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">التقييمات السابقة</h5>
+    </div>
+    <div class="card-body">
+        {% if evaluations %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الرقم الوظيفي</th>
+                            <th>المعيار 1</th>
+                            <th>المعيار 2</th>
+                            <th>المعيار 3</th>
+                            <th>المعيار 4</th>
+                            <th>المجموع</th>
+                            <th>الحالة</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for eval in evaluations %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ eval.employee_no }}</td>
+                            <td>{{ eval.c1 }}</td>
+                            <td>{{ eval.c2 }}</td>
+                            <td>{{ eval.c3 }}</td>
+                            <td>{{ eval.c4 }}</td>
+                            <td><strong>{{ eval.total|floatformat:2 }}</strong></td>
+                            <td>
+                                <span class="badge {% if eval.status == 'pending' %}status-pending{% elif eval.status == 'approved' %}status-approved{% else %}status-rejected{% endif %}">
+                                    {{ eval.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ eval.created_at|date:"Y-m-d" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted">لا توجد تقييمات حالياً</p>
+                <a href="{% url 'create_evaluation' %}" class="btn btn-primary">
+                    إنشاء أول تقييم
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
